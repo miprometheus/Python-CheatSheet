@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Cheatsheet — Learn Python from Zero to Hero</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #131627;
+    --surface2: #1a1f35;
+    --border: #252a45;
+    --accent: #f7c948;
+    --accent2: #4fd1c5;
+    --accent3: #f687b3;
+    --accent4: #68d391;
+    --accent5: #76e4f7;
+    --text: #e8eaf0;
+    --text-muted: #7b82a0;
+    --text-dim: #4a5070;
+    --keyword: #f687b3;
+    --string: #68d391;
+    --number: #f6ad55;
+    --comment: #4a5070;
+    --function: #76e4f7;
+    --builtin: #b794f4;
+    --output-bg: #0a1a0d;
+    --output-border: #1a4a20;
+    --output-text: #68d391;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 400px;
+    background: radial-gradient(ellipse, rgba(247,201,72,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(247,201,72,0.1);
+    border: 1px solid rgba(247,201,72,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(40px, 8vw, 80px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span.py { color: var(--accent); }
+  .hero h1 span.thon { color: var(--text); }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 520px;
+    margin: 0 auto 36px;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* SEARCH */
+  .search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,26,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 500px;
+  }
+
+  .search-input-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  #searchInput {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px 10px 40px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #searchInput:focus { border-color: var(--accent); }
+  #searchInput::placeholder { color: var(--text-dim); }
+
+  .search-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 57px;
+    height: calc(100vh - 57px);
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    padding: 24px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 16px 20px 6px;
+  }
+
+  .sidebar-section-label:first-child { padding-top: 0; }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .sidebar-link:hover {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--border);
+  }
+
+  .sidebar-link.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(247,201,72,0.06);
+  }
+
+  .sidebar-link .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .sidebar-link.active .dot { background: var(--accent); }
+
+  /* MAIN CONTENT */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 40px clamp(20px, 4vw, 60px);
+    max-width: 900px;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 60px;
+    scroll-margin-top: 80px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.5s forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: auto;
+    letter-spacing: 1px;
+  }
+
+  /* TOPIC CARD */
+  .topic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .topic-card:hover {
+    border-color: rgba(247,201,72,0.3);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+  }
+
+  .topic-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface2);
+  }
+
+  .topic-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topic-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .tag-basic { background: rgba(104,211,145,0.15); color: var(--accent4); }
+  .tag-intermediate { background: rgba(247,201,72,0.15); color: var(--accent); }
+  .tag-advanced { background: rgba(246,135,179,0.15); color: var(--accent3); }
+
+  .topic-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .topic-toggle {
+    color: var(--text-dim);
+    transition: transform 0.3s;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .topic-card.open .topic-toggle { transform: rotate(180deg); }
+
+  .topic-body {
+    display: none;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .topic-card.open .topic-body { display: block; }
+
+  .topic-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* CODE BLOCKS */
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .code-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .code-label.syntax::before { background: var(--accent5); }
+  .code-label.example::before { background: var(--accent); }
+  .code-label.output::before { background: var(--accent4); }
+
+  .code-block {
+    background: #080b14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .code-dots span:nth-child(1) { background: #ff5f57; }
+  .code-dots span:nth-child(2) { background: #febc2e; }
+  .code-dots span:nth-child(3) { background: #28c840; }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { border-color: var(--accent4); color: var(--accent4); }
+
+  pre {
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    tab-size: 4;
+  }
+
+  .output-block {
+    background: var(--output-bg);
+    border: 1px solid var(--output-border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(104,211,145,0.05);
+    border-bottom: 1px solid var(--output-border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .output-block pre {
+    color: var(--output-text);
+    padding: 14px 18px;
+  }
+
+  /* SYNTAX HIGHLIGHT */
+  .kw { color: var(--keyword); font-weight: 600; }
+  .str { color: var(--string); }
+  .num { color: var(--number); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .fn { color: var(--function); }
+  .bi { color: var(--builtin); }
+  .op { color: var(--accent); }
+  .cls { color: var(--accent); font-weight: 600; }
+  .param { color: #e2b96f; }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 1000;
+    background: transparent;
+  }
+
+  #progressBar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* BACK TO TOP */
+  #backToTop {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 44px; height: 44px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 200;
+  }
+
+  #backToTop.visible { opacity: 1; transform: translateY(0); }
+  #backToTop:hover { background: #ffd966; transform: translateY(-2px); }
+
+  /* HIGHLIGHT for search */
+  .highlight-match {
+    background: rgba(247,201,72,0.35);
+    color: var(--text);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+
+  .hidden-section { display: none; }
+  .no-results { text-align:center; padding: 60px 20px; color: var(--text-muted); font-size: 15px; }
+
+  /* DIFFICULTY LEGEND */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .hero { padding: 50px 20px 40px; }
+    .search-bar { padding: 12px 20px; }
+    .main { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar-wrap"><div id="progressBar"></div></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">🐍 Complete Reference</div>
+  <h1><span class="py">Py</span><span class="thon">thon</span><br>Cheatsheet</h1>
+  <p class="hero-sub">Everything you need to learn Python — from your very first variable to advanced OOP and file handling.</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">10</span><span class="stat-label">Sections</span></div>
+    <div class="stat"><span class="stat-num">60+</span><span class="stat-label">Topics</span></div>
+    <div class="stat"><span class="stat-num">100+</span><span class="stat-label">Examples</span></div>
+    <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Learning</span></div>
+  </div>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="search-bar">
+  <div class="search-input-wrap">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search topics, syntax, keywords…" autocomplete="off">
+  </div>
+  <span class="search-count" id="searchCount"></span>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-section-label">Fundamentals</div>
+    <a class="sidebar-link active" href="#s1" onclick="scrollToSection('s1')"><span class="dot"></span>Variables & Types</a>
+    <a class="sidebar-link" href="#s2" onclick="scrollToSection('s2')"><span class="dot"></span>Operators</a>
+    <a class="sidebar-link" href="#s3" onclick="scrollToSection('s3')"><span class="dot"></span>Strings</a>
+    <a class="sidebar-link" href="#s4" onclick="scrollToSection('s4')"><span class="dot"></span>Control Flow</a>
+    <a class="sidebar-link" href="#s5" onclick="scrollToSection('s5')"><span class="dot"></span>Loops</a>
+    <div class="sidebar-section-label">Data Structures</div>
+    <a class="sidebar-link" href="#s6" onclick="scrollToSection('s6')"><span class="dot"></span>Lists</a>
+    <a class="sidebar-link" href="#s7" onclick="scrollToSection('s7')"><span class="dot"></span>Tuples, Sets, Dicts</a>
+    <div class="sidebar-section-label">Functions & OOP</div>
+    <a class="sidebar-link" href="#s8" onclick="scrollToSection('s8')"><span class="dot"></span>Functions</a>
+    <a class="sidebar-link" href="#s9" onclick="scrollToSection('s9')"><span class="dot"></span>Classes & OOP</a>
+    <div class="sidebar-section-label">Advanced</div>
+    <a class="sidebar-link" href="#s10" onclick="scrollToSection('s10')"><span class="dot"></span>File I/O & Exceptions</a>
+    <a class="sidebar-link" href="#s11" onclick="scrollToSection('s11')"><span class="dot"></span>Comprehensions</a>
+    <a class="sidebar-link" href="#s12" onclick="scrollToSection('s12')"><span class="dot"></span>Modules & Libraries</a>
+    <a class="sidebar-link" href="#s13" onclick="scrollToSection('s13')"><span class="dot"></span>Iterators & Generators</a>
+    <a class="sidebar-link" href="#s14" onclick="scrollToSection('s14')"><span class="dot"></span>Decorators & Lambdas</a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <div class="legend">
+      <div class="legend-item"><span class="topic-tag tag-basic">Basic</span> Beginner-friendly</div>
+      <div class="legend-item"><span class="topic-tag tag-intermediate">Intermediate</span> Needs basics first</div>
+      <div class="legend-item"><span class="topic-tag tag-advanced">Advanced</span> Deep dive topics</div>
+    </div>
+
+    <!-- ===== SECTION 1: VARIABLES & TYPES ===== -->
+    <section class="section" id="s1" style="animation-delay:0.05s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(247,201,72,0.1); color:var(--accent)">📦</div>
+        <div class="section-title">Variables & Data Types</div>
+        <div class="section-num">01 / 14</div>
+      </div>
+
+      <!-- Variables -->
+      <div class="topic-card open" data-topic="variables assignment">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row">
+            <span class="topic-tag tag-basic">Basic</span>
+            <span class="topic-name">Variable Assignment</span>
+          </div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Variables store data. Python uses dynamic typing — you don't need to declare a type.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block">
+            <div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">variable_name</span> <span class="op">=</span> <span class="param">value</span>
+<span class="param">x</span>, <span class="param">y</span>, <span class="param">z</span> <span class="op">=</span> <span class="param">val1</span>, <span class="param">val2</span>, <span class="param">val3</span>   <span class="cmt"># multiple assignment</span>
+<span class="param">a</span> <span class="op">=</span> <span class="param">b</span> <span class="op">=</span> <span class="param">c</span> <span class="op">=</span> <span class="param">value</span>                 <span class="cmt"># chain assignment</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block">
+            <div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">name</span> <span class="op">=</span> <span class="str">"Alice"</span>
+<span class="param">age</span> <span class="op">=</span> <span class="num">25</span>
+<span class="param">height</span> <span class="op">=</span> <span class="num">5.6</span>
+<span class="param">is_student</span> <span class="op">=</span> <span class="kw">True</span>
+<span class="param">x</span>, <span class="param">y</span> <span class="op">=</span> <span class="num">10</span>, <span class="num">20</span>
+
+<span class="bi">print</span>(<span class="param">name</span>, <span class="param">age</span>, <span class="param">height</span>, <span class="param">is_student</span>)
+<span class="bi">print</span>(<span class="param">x</span>, <span class="param">y</span>)</pre>
+          </div>
+          <div class="output-block">
+            <div class="output-header">▶ Output</div>
+<pre>Alice 25 5.6 True
+10 20</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Types -->
+      <div class="topic-card" data-topic="data types int float string bool none type">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row">
+            <span class="topic-tag tag-basic">Basic</span>
+            <span class="topic-name">Built-in Data Types</span>
+          </div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Python has several core data types: int, float, complex, str, bool, None, list, tuple, set, dict.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block">
+            <div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="bi">int</span>(<span class="param">x</span>)     <span class="cmt"># integer</span>
+<span class="bi">float</span>(<span class="param">x</span>)   <span class="cmt"># floating point</span>
+<span class="bi">str</span>(<span class="param">x</span>)     <span class="cmt"># string (text)</span>
+<span class="bi">bool</span>(<span class="param">x</span>)    <span class="cmt"># True / False</span>
+<span class="bi">type</span>(<span class="param">x</span>)    <span class="cmt"># check the type</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block">
+            <div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">a</span> <span class="op">=</span> <span class="num">42</span>          <span class="cmt"># int</span>
+<span class="param">b</span> <span class="op">=</span> <span class="num">3.14</span>        <span class="cmt"># float</span>
+<span class="param">c</span> <span class="op">=</span> <span class="str">"Hello"</span>    <span class="cmt"># str</span>
+<span class="param">d</span> <span class="op">=</span> <span class="kw">True</span>        <span class="cmt"># bool</span>
+<span class="param">e</span> <span class="op">=</span> <span class="kw">None</span>        <span class="cmt"># NoneType</span>
+
+<span class="bi">print</span>(<span class="bi">type</span>(<span class="param">a</span>), <span class="bi">type</span>(<span class="param">b</span>), <span class="bi">type</span>(<span class="param">c</span>))
+<span class="bi">print</span>(<span class="bi">type</span>(<span class="param">d</span>), <span class="bi">type</span>(<span class="param">e</span>))
+<span class="bi">print</span>(<span class="bi">int</span>(<span class="num">3.9</span>), <span class="bi">float</span>(<span class="num">5</span>), <span class="bi">str</span>(<span class="num">100</span>))</pre>
+          </div>
+          <div class="output-block">
+            <div class="output-header">▶ Output</div>
+<pre>&lt;class 'int'&gt; &lt;class 'float'&gt; &lt;class 'str'&gt;
+&lt;class 'bool'&gt; &lt;class 'NoneType'&gt;
+3 5.0 100</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="topic-card" data-topic="input user input print">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row">
+            <span class="topic-tag tag-basic">Basic</span>
+            <span class="topic-name">User Input & Print</span>
+          </div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Use <code>input()</code> to get user input (always returns a string), and <code>print()</code> to display output.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block">
+            <div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">variable</span> <span class="op">=</span> <span class="bi">input</span>(<span class="str">"Prompt message: "</span>)
+<span class="bi">print</span>(<span class="param">value1</span>, <span class="param">value2</span>, <span class="param">sep</span><span class="op">=</span><span class="str">" "</span>, <span class="param">end</span><span class="op">=</span><span class="str">"\n"</span>)</pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block">
+            <div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="cmt"># name = input("Enter your name: ")  # waits for user</span>
+<span class="param">name</span> <span class="op">=</span> <span class="str">"Alice"</span>   <span class="cmt"># simulating input</span>
+
+<span class="bi">print</span>(<span class="str">"Hello,"</span>, <span class="param">name</span>)
+<span class="bi">print</span>(<span class="str">"A"</span>, <span class="str">"B"</span>, <span class="str">"C"</span>, <span class="param">sep</span><span class="op">=</span><span class="str">"-"</span>)
+<span class="bi">print</span>(<span class="str">"No newline"</span>, <span class="param">end</span><span class="op">=</span><span class="str">"!"</span>)
+<span class="bi">print</span>(<span class="str">" Same line"</span>)</pre>
+          </div>
+          <div class="output-block">
+            <div class="output-header">▶ Output</div>
+<pre>Hello, Alice
+A-B-C
+No newline! Same line</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 2: OPERATORS ===== -->
+    <section class="section" id="s2" style="animation-delay:0.1s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(118,228,247,0.1); color:var(--accent5)">⚡</div>
+        <div class="section-title">Operators</div>
+        <div class="section-num">02 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="arithmetic operators math plus minus multiply divide">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">Arithmetic Operators</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Python supports standard math operations: +, -, *, /, //, %, **</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">a</span> <span class="op">+</span> <span class="param">b</span>    <span class="cmt"># addition</span>
+<span class="param">a</span> <span class="op">-</span> <span class="param">b</span>    <span class="cmt"># subtraction</span>
+<span class="param">a</span> <span class="op">*</span> <span class="param">b</span>    <span class="cmt"># multiplication</span>
+<span class="param">a</span> <span class="op">/</span> <span class="param">b</span>    <span class="cmt"># division (returns float)</span>
+<span class="param">a</span> <span class="op">//</span> <span class="param">b</span>   <span class="cmt"># floor division (int)</span>
+<span class="param">a</span> <span class="op">%</span> <span class="param">b</span>    <span class="cmt"># modulus (remainder)</span>
+<span class="param">a</span> <span class="op">**</span> <span class="param">b</span>   <span class="cmt"># exponentiation (a^b)</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">x</span>, <span class="param">y</span> <span class="op">=</span> <span class="num">17</span>, <span class="num">5</span>
+<span class="bi">print</span>(<span class="param">x</span> <span class="op">+</span> <span class="param">y</span>)     <span class="cmt"># 22</span>
+<span class="bi">print</span>(<span class="param">x</span> <span class="op">-</span> <span class="param">y</span>)     <span class="cmt"># 12</span>
+<span class="bi">print</span>(<span class="param">x</span> <span class="op">*</span> <span class="param">y</span>)     <span class="cmt"># 85</span>
+<span class="bi">print</span>(<span class="param">x</span> <span class="op">/</span> <span class="param">y</span>)     <span class="cmt"># 3.4</span>
+<span class="bi">print</span>(<span class="param">x</span> <span class="op">//</span> <span class="param">y</span>)    <span class="cmt"># 3</span>
+<span class="bi">print</span>(<span class="param">x</span> <span class="op">%</span> <span class="param">y</span>)     <span class="cmt"># 2</span>
+<span class="bi">print</span>(<span class="param">x</span> <span class="op">**</span> <span class="num">2</span>)    <span class="cmt"># 289</span></pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>22
+12
+85
+3.4
+3
+2
+289</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="comparison operators equal greater less boolean">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">Comparison & Logical Operators</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Comparison operators return True/False. Logical operators combine conditions.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="cmt"># Comparison</span>
+<span class="op">==</span>  <span class="op">!=</span>  <span class="op">&gt;</span>  <span class="op">&lt;</span>  <span class="op">&gt;=</span>  <span class="op">&lt;=</span>
+
+<span class="cmt"># Logical</span>
+<span class="kw">and</span>   <span class="cmt"># both must be True</span>
+<span class="kw">or</span>    <span class="cmt"># at least one True</span>
+<span class="kw">not</span>   <span class="cmt"># inverts True/False</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">age</span> <span class="op">=</span> <span class="num">20</span>
+<span class="bi">print</span>(<span class="param">age</span> <span class="op">></span> <span class="num">18</span>)             <span class="cmt"># True</span>
+<span class="bi">print</span>(<span class="param">age</span> <span class="op">==</span> <span class="num">20</span>)            <span class="cmt"># True</span>
+<span class="bi">print</span>(<span class="param">age</span> <span class="op">!=</span> <span class="num">15</span>)            <span class="cmt"># True</span>
+<span class="bi">print</span>(<span class="param">age</span> <span class="op">></span> <span class="num">18</span> <span class="kw">and</span> <span class="param">age</span> <span class="op">&lt;</span> <span class="num">30</span>) <span class="cmt"># True</span>
+<span class="bi">print</span>(<span class="param">age</span> <span class="op">&lt;</span> <span class="num">15</span> <span class="kw">or</span> <span class="param">age</span> <span class="op">></span> <span class="num">18</span>) <span class="cmt"># True</span>
+<span class="bi">print</span>(<span class="kw">not</span> (<span class="param">age</span> <span class="op">></span> <span class="num">18</span>))       <span class="cmt"># False</span></pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>True
+True
+True
+True
+True
+False</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 3: STRINGS ===== -->
+    <section class="section" id="s3" style="animation-delay:0.15s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(104,211,145,0.1); color:var(--accent4)">✍️</div>
+        <div class="section-title">Strings</div>
+        <div class="section-num">03 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="string slicing indexing">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">String Slicing & Indexing</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Strings are sequences. Access individual characters or substrings using bracket notation.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">s</span>[<span class="param">index</span>]               <span class="cmt"># single character</span>
+<span class="param">s</span>[<span class="param">start</span>:<span class="param">end</span>]           <span class="cmt"># substring (end excluded)</span>
+<span class="param">s</span>[<span class="param">start</span>:<span class="param">end</span>:<span class="param">step</span>]      <span class="cmt"># with step</span>
+<span class="param">s</span>[::<span class="op">-</span><span class="num">1</span>]                  <span class="cmt"># reverse string</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">s</span> <span class="op">=</span> <span class="str">"Python"</span>
+<span class="bi">print</span>(<span class="param">s</span>[<span class="num">0</span>])       <span class="cmt"># P</span>
+<span class="bi">print</span>(<span class="param">s</span>[<span class="op">-</span><span class="num">1</span>])      <span class="cmt"># n</span>
+<span class="bi">print</span>(<span class="param">s</span>[<span class="num">0</span>:<span class="num">3</span>])     <span class="cmt"># Pyt</span>
+<span class="bi">print</span>(<span class="param">s</span>[<span class="num">2</span>:])      <span class="cmt"># thon</span>
+<span class="bi">print</span>(<span class="param">s</span>[::<span class="op">-</span><span class="num">1</span>])    <span class="cmt"># nohtyP</span>
+<span class="bi">print</span>(<span class="param">s</span>[<span class="num">0</span>:<span class="num">6</span>:<span class="num">2</span>])   <span class="cmt"># Pto</span></pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>P
+n
+Pyt
+thon
+nohtyP
+Pto</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="string methods upper lower replace split join format f-string">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">String Methods</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Python strings have many built-in methods for manipulation.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">s</span>.<span class="fn">upper</span>()          <span class="cmt"># UPPERCASE</span>
+<span class="param">s</span>.<span class="fn">lower</span>()          <span class="cmt"># lowercase</span>
+<span class="param">s</span>.<span class="fn">strip</span>()          <span class="cmt"># remove whitespace</span>
+<span class="param">s</span>.<span class="fn">replace</span>(<span class="param">old</span>, <span class="param">new</span>) <span class="cmt"># replace substring</span>
+<span class="param">s</span>.<span class="fn">split</span>(<span class="param">sep</span>)       <span class="cmt"># split into list</span>
+<span class="param">sep</span>.<span class="fn">join</span>(<span class="param">list</span>)     <span class="cmt"># join list to string</span>
+<span class="param">s</span>.<span class="fn">find</span>(<span class="param">sub</span>)        <span class="cmt"># index of substring</span>
+<span class="bi">len</span>(<span class="param">s</span>)             <span class="cmt"># string length</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">s</span> <span class="op">=</span> <span class="str">"  Hello, World!  "</span>
+<span class="bi">print</span>(<span class="param">s</span>.<span class="fn">strip</span>())
+<span class="bi">print</span>(<span class="param">s</span>.<span class="fn">upper</span>())
+<span class="bi">print</span>(<span class="param">s</span>.<span class="fn">replace</span>(<span class="str">"World"</span>, <span class="str">"Python"</span>))
+<span class="bi">print</span>(<span class="param">s</span>.<span class="fn">split</span>(<span class="str">","</span>))
+<span class="bi">print</span>(<span class="str">"-"</span>.<span class="fn">join</span>([<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>]))
+<span class="bi">print</span>(<span class="bi">len</span>(<span class="param">s</span>.<span class="fn">strip</span>()))</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Hello, World!
+  HELLO, WORLD!  
+  Hello, Python!  
+['  Hello', ' World!  ']
+a-b-c
+13</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="f-string format string interpolation">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">f-Strings (String Formatting)</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">f-strings (Python 3.6+) are the modern, readable way to embed variables inside strings.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">result</span> <span class="op">=</span> <span class="str">f"text <span class="op">{</span><span class="param">variable</span><span class="op">}</span> text"</span>
+<span class="param">result</span> <span class="op">=</span> <span class="str">f"<span class="op">{</span><span class="param">value</span>:<span class="num">.2f</span><span class="op">}</span>"</span>      <span class="cmt"># 2 decimal places</span>
+<span class="param">result</span> <span class="op">=</span> <span class="str">f"<span class="op">{</span><span class="param">value</span>:<span class="num">10</span><span class="op">}</span>"</span>       <span class="cmt"># width 10</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">name</span> <span class="op">=</span> <span class="str">"Alice"</span>
+<span class="param">score</span> <span class="op">=</span> <span class="num">95.678</span>
+<span class="param">grade</span> <span class="op">=</span> <span class="str">"A"</span>
+
+<span class="bi">print</span>(<span class="str">f"Name: <span class="op">{</span><span class="param">name</span><span class="op">}</span>"</span>)
+<span class="bi">print</span>(<span class="str">f"Score: <span class="op">{</span><span class="param">score</span><span class="op">:</span><span class="num">.2f</span><span class="op">}</span>"</span>)
+<span class="bi">print</span>(<span class="str">f"<span class="op">{</span><span class="param">name</span><span class="op">}</span> got grade <span class="op">{</span><span class="param">grade</span><span class="op">}</span> with <span class="op">{</span><span class="param">score</span><span class="op">:</span><span class="num">.1f</span><span class="op">}</span>%"</span>)
+<span class="bi">print</span>(<span class="str">f"2 + 2 = <span class="op">{</span><span class="num">2</span><span class="op">+</span><span class="num">2</span><span class="op">}</span>"</span>)   <span class="cmt"># expressions work too</span></pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Name: Alice
+Score: 95.68
+Alice got grade A with 95.7%
+2 + 2 = 4</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 4: CONTROL FLOW ===== -->
+    <section class="section" id="s4" style="animation-delay:0.2s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(246,135,179,0.1); color:var(--accent3)">🔀</div>
+        <div class="section-title">Control Flow</div>
+        <div class="section-num">04 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="if else elif conditional">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">if / elif / else</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Conditional statements let your program make decisions based on conditions.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">if</span> <span class="param">condition1</span>:
+    <span class="cmt"># runs if condition1 is True</span>
+<span class="kw">elif</span> <span class="param">condition2</span>:
+    <span class="cmt"># runs if condition2 is True</span>
+<span class="kw">else</span>:
+    <span class="cmt"># runs if none above is True</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">score</span> <span class="op">=</span> <span class="num">75</span>
+
+<span class="kw">if</span> <span class="param">score</span> <span class="op">>=</span> <span class="num">90</span>:
+    <span class="bi">print</span>(<span class="str">"Grade: A"</span>)
+<span class="kw">elif</span> <span class="param">score</span> <span class="op">>=</span> <span class="num">75</span>:
+    <span class="bi">print</span>(<span class="str">"Grade: B"</span>)
+<span class="kw">elif</span> <span class="param">score</span> <span class="op">>=</span> <span class="num">60</span>:
+    <span class="bi">print</span>(<span class="str">"Grade: C"</span>)
+<span class="kw">else</span>:
+    <span class="bi">print</span>(<span class="str">"Grade: F"</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div><pre>Grade: B</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="ternary conditional expression one-liner">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">Ternary (Inline if)</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Write simple if-else in a single line. Great for concise assignments.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">variable</span> <span class="op">=</span> <span class="param">value_if_true</span> <span class="kw">if</span> <span class="param">condition</span> <span class="kw">else</span> <span class="param">value_if_false</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">age</span> <span class="op">=</span> <span class="num">20</span>
+<span class="param">status</span> <span class="op">=</span> <span class="str">"adult"</span> <span class="kw">if</span> <span class="param">age</span> <span class="op">>=</span> <span class="num">18</span> <span class="kw">else</span> <span class="str">"minor"</span>
+<span class="bi">print</span>(<span class="param">status</span>)
+
+<span class="param">x</span> <span class="op">=</span> <span class="num">10</span>
+<span class="bi">print</span>(<span class="str">"Even"</span> <span class="kw">if</span> <span class="param">x</span> <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span> <span class="kw">else</span> <span class="str">"Odd"</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>adult
+Even</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 5: LOOPS ===== -->
+    <section class="section" id="s5" style="animation-delay:0.25s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(247,201,72,0.1); color:var(--accent)">🔁</div>
+        <div class="section-title">Loops</div>
+        <div class="section-num">05 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="for loop range iterate">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">for Loop</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Iterate over sequences (lists, ranges, strings, etc.) using for loops.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">for</span> <span class="param">item</span> <span class="kw">in</span> <span class="param">iterable</span>:
+    <span class="cmt"># code block</span>
+
+<span class="kw">for</span> <span class="param">i</span> <span class="kw">in</span> <span class="bi">range</span>(<span class="param">start</span>, <span class="param">stop</span>, <span class="param">step</span>):
+    <span class="cmt"># code block</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="cmt"># range loop</span>
+<span class="kw">for</span> <span class="param">i</span> <span class="kw">in</span> <span class="bi">range</span>(<span class="num">1</span>, <span class="num">6</span>):
+    <span class="bi">print</span>(<span class="param">i</span>, <span class="param">end</span><span class="op">=</span><span class="str">" "</span>)
+<span class="bi">print</span>()
+
+<span class="cmt"># iterate list</span>
+<span class="param">fruits</span> <span class="op">=</span> [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+<span class="kw">for</span> <span class="param">fruit</span> <span class="kw">in</span> <span class="param">fruits</span>:
+    <span class="bi">print</span>(<span class="str">f"I like <span class="op">{</span><span class="param">fruit</span><span class="op">}</span>"</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>1 2 3 4 5 
+I like apple
+I like banana
+I like cherry</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="while loop condition">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">while Loop</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Runs as long as a condition is True. Always make sure the condition eventually becomes False!</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">while</span> <span class="param">condition</span>:
+    <span class="cmt"># code block</span>
+    <span class="cmt"># update condition to avoid infinite loop!</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">count</span> <span class="op">=</span> <span class="num">1</span>
+<span class="kw">while</span> <span class="param">count</span> <span class="op">&lt;=</span> <span class="num">5</span>:
+    <span class="bi">print</span>(<span class="str">f"Count: <span class="op">{</span><span class="param">count</span><span class="op">}</span>"</span>)
+    <span class="param">count</span> <span class="op">+=</span> <span class="num">1</span>
+<span class="bi">print</span>(<span class="str">"Done!"</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Count: 1
+Count: 2
+Count: 3
+Count: 4
+Count: 5
+Done!</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="break continue pass loop control">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">break / continue / pass</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Control the flow inside loops: break exits, continue skips, pass does nothing (placeholder).</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">break</span>      <span class="cmt"># exit the loop entirely</span>
+<span class="kw">continue</span>   <span class="cmt"># skip to next iteration</span>
+<span class="kw">pass</span>       <span class="cmt"># do nothing (placeholder)</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">for</span> <span class="param">i</span> <span class="kw">in</span> <span class="bi">range</span>(<span class="num">1</span>, <span class="num">10</span>):
+    <span class="kw">if</span> <span class="param">i</span> <span class="op">==</span> <span class="num">3</span>:
+        <span class="kw">continue</span>    <span class="cmt"># skip 3</span>
+    <span class="kw">if</span> <span class="param">i</span> <span class="op">==</span> <span class="num">6</span>:
+        <span class="kw">break</span>       <span class="cmt"># stop at 6</span>
+    <span class="bi">print</span>(<span class="param">i</span>, <span class="param">end</span><span class="op">=</span><span class="str">" "</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>1 2 4 5 </pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 6: LISTS ===== -->
+    <section class="section" id="s6" style="animation-delay:0.3s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(118,228,247,0.1); color:var(--accent5)">📋</div>
+        <div class="section-title">Lists</div>
+        <div class="section-num">06 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="list create index append remove pop sort">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">List Operations</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Lists are ordered, mutable sequences. They can hold any mix of types.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">lst</span> <span class="op">=</span> [<span class="param">item1</span>, <span class="param">item2</span>, ...]
+<span class="param">lst</span>.<span class="fn">append</span>(<span class="param">x</span>)         <span class="cmt"># add to end</span>
+<span class="param">lst</span>.<span class="fn">insert</span>(<span class="param">i</span>, <span class="param">x</span>)      <span class="cmt"># insert at index</span>
+<span class="param">lst</span>.<span class="fn">remove</span>(<span class="param">x</span>)         <span class="cmt"># remove first occurrence</span>
+<span class="param">lst</span>.<span class="fn">pop</span>(<span class="param">i</span>)            <span class="cmt"># remove & return at index</span>
+<span class="param">lst</span>.<span class="fn">sort</span>()            <span class="cmt"># sort in-place</span>
+<span class="param">lst</span>.<span class="fn">reverse</span>()         <span class="cmt"># reverse in-place</span>
+<span class="bi">len</span>(<span class="param">lst</span>)              <span class="cmt"># number of items</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">nums</span> <span class="op">=</span> [<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>]
+<span class="param">nums</span>.<span class="fn">append</span>(<span class="num">9</span>)
+<span class="bi">print</span>(<span class="param">nums</span>)
+<span class="param">nums</span>.<span class="fn">sort</span>()
+<span class="bi">print</span>(<span class="param">nums</span>)
+<span class="param">nums</span>.<span class="fn">remove</span>(<span class="num">1</span>)        <span class="cmt"># removes first 1</span>
+<span class="bi">print</span>(<span class="param">nums</span>)
+<span class="bi">print</span>(<span class="bi">len</span>(<span class="param">nums</span>), <span class="bi">sum</span>(<span class="param">nums</span>), <span class="bi">max</span>(<span class="param">nums</span>))</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>[3, 1, 4, 1, 5, 9]
+[1, 1, 3, 4, 5, 9]
+[1, 3, 4, 5, 9]
+5 22 9</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 7: TUPLES, SETS, DICTS ===== -->
+    <section class="section" id="s7" style="animation-delay:0.35s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(183,148,244,0.1); color:var(--builtin)">🗂️</div>
+        <div class="section-title">Tuples, Sets & Dictionaries</div>
+        <div class="section-num">07 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="tuple immutable pack unpack">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">Tuples</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Tuples are immutable (unchangeable) ordered sequences. Use parentheses.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">t</span> <span class="op">=</span> (<span class="param">val1</span>, <span class="param">val2</span>, ...)
+<span class="param">a</span>, <span class="param">b</span>, <span class="param">c</span> <span class="op">=</span> <span class="param">t</span>      <span class="cmt"># unpacking</span>
+<span class="param">t</span>[<span class="param">index</span>]         <span class="cmt"># access (read-only)</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">point</span> <span class="op">=</span> (<span class="num">3</span>, <span class="num">7</span>)
+<span class="param">x</span>, <span class="param">y</span> <span class="op">=</span> <span class="param">point</span>
+<span class="bi">print</span>(<span class="str">f"x=<span class="op">{</span><span class="param">x</span><span class="op">}</span>, y=<span class="op">{</span><span class="param">y</span><span class="op">}</span>"</span>)
+<span class="bi">print</span>(<span class="param">point</span>[<span class="num">0</span>])
+<span class="bi">print</span>(<span class="bi">type</span>(<span class="param">point</span>))</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>x=3, y=7
+3
+&lt;class 'tuple'&gt;</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="set unique add remove union intersection">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">Sets</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Sets are unordered collections of unique elements. Perfect for membership testing and removing duplicates.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">s</span> <span class="op">=</span> {<span class="param">val1</span>, <span class="param">val2</span>, ...}
+<span class="param">s</span>.<span class="fn">add</span>(<span class="param">x</span>)
+<span class="param">s</span>.<span class="fn">remove</span>(<span class="param">x</span>)
+<span class="param">s1</span> <span class="op">|</span> <span class="param">s2</span>    <span class="cmt"># union</span>
+<span class="param">s1</span> <span class="op">&amp;</span> <span class="param">s2</span>    <span class="cmt"># intersection</span>
+<span class="param">s1</span> <span class="op">-</span> <span class="param">s2</span>    <span class="cmt"># difference</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">a</span> <span class="op">=</span> {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>}
+<span class="param">b</span> <span class="op">=</span> {<span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>}
+<span class="bi">print</span>(<span class="param">a</span> <span class="op">|</span> <span class="param">b</span>)    <span class="cmt"># union</span>
+<span class="bi">print</span>(<span class="param">a</span> <span class="op">&amp;</span> <span class="param">b</span>)    <span class="cmt"># intersection</span>
+<span class="bi">print</span>(<span class="param">a</span> <span class="op">-</span> <span class="param">b</span>)    <span class="cmt"># difference</span>
+<span class="param">dupes</span> <span class="op">=</span> [<span class="num">1</span>,<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">2</span>]
+<span class="bi">print</span>(<span class="bi">set</span>(<span class="param">dupes</span>))  <span class="cmt"># remove duplicates</span></pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>{1, 2, 3, 4, 5, 6}
+{3, 4}
+{1, 2}
+{1, 2, 3}</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="dictionary dict key value get update items keys values">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">Dictionaries</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Dictionaries store key-value pairs. Keys must be unique and immutable.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">d</span> <span class="op">=</span> {<span class="str">"key"</span>: <span class="param">value</span>, ...}
+<span class="param">d</span>[<span class="str">"key"</span>]                 <span class="cmt"># access value</span>
+<span class="param">d</span>[<span class="str">"key"</span>] <span class="op">=</span> <span class="param">value</span>         <span class="cmt"># add/update</span>
+<span class="param">d</span>.<span class="fn">get</span>(<span class="str">"key"</span>, <span class="param">default</span>)  <span class="cmt"># safe access</span>
+<span class="param">d</span>.<span class="fn">keys</span>(), <span class="param">d</span>.<span class="fn">values</span>(), <span class="param">d</span>.<span class="fn">items</span>()
+<span class="kw">del</span> <span class="param">d</span>[<span class="str">"key"</span>]             <span class="cmt"># delete entry</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">person</span> <span class="op">=</span> {<span class="str">"name"</span>: <span class="str">"Alice"</span>, <span class="str">"age"</span>: <span class="num">25</span>, <span class="str">"city"</span>: <span class="str">"NYC"</span>}
+<span class="bi">print</span>(<span class="param">person</span>[<span class="str">"name"</span>])
+<span class="param">person</span>[<span class="str">"job"</span>] <span class="op">=</span> <span class="str">"Engineer"</span>
+<span class="bi">print</span>(<span class="param">person</span>.<span class="fn">get</span>(<span class="str">"salary"</span>, <span class="str">"N/A"</span>))
+
+<span class="kw">for</span> <span class="param">key</span>, <span class="param">val</span> <span class="kw">in</span> <span class="param">person</span>.<span class="fn">items</span>():
+    <span class="bi">print</span>(<span class="str">f"  <span class="op">{</span><span class="param">key</span><span class="op">}</span>: <span class="op">{</span><span class="param">val</span><span class="op">}</span>"</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Alice
+N/A
+  name: Alice
+  age: 25
+  city: NYC
+  job: Engineer</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 8: FUNCTIONS ===== -->
+    <section class="section" id="s8" style="animation-delay:0.4s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(118,228,247,0.1); color:var(--accent5)">⚙️</div>
+        <div class="section-title">Functions</div>
+        <div class="section-num">08 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="def function define parameters return">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">Defining & Calling Functions</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Functions bundle reusable code. Use <code>def</code> to define, then call by name.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">function_name</span>(<span class="param">param1</span>, <span class="param">param2</span>):
+    <span class="str">"""Docstring describing the function."""</span>
+    <span class="cmt"># function body</span>
+    <span class="kw">return</span> <span class="param">result</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">greet</span>(<span class="param">name</span>, <span class="param">greeting</span><span class="op">=</span><span class="str">"Hello"</span>):
+    <span class="str">"""Returns a greeting string."""</span>
+    <span class="kw">return</span> <span class="str">f"<span class="op">{</span><span class="param">greeting</span><span class="op">}</span>, <span class="op">{</span><span class="param">name</span><span class="op">}</span>!"</span>
+
+<span class="bi">print</span>(<span class="fn">greet</span>(<span class="str">"Alice"</span>))
+<span class="bi">print</span>(<span class="fn">greet</span>(<span class="str">"Bob"</span>, <span class="str">"Hi"</span>))
+
+<span class="kw">def</span> <span class="fn">add</span>(<span class="param">a</span>, <span class="param">b</span>):
+    <span class="kw">return</span> <span class="param">a</span> <span class="op">+</span> <span class="param">b</span>
+
+<span class="bi">print</span>(<span class="fn">add</span>(<span class="num">3</span>, <span class="num">7</span>))</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Hello, Alice!
+Hi, Bob!
+10</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="args kwargs variable arguments *args **kwargs">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">*args and **kwargs</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc"><code>*args</code> collects extra positional arguments as a tuple. <code>**kwargs</code> collects keyword arguments as a dict.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">func</span>(<span class="op">*</span><span class="param">args</span>):          <span class="cmt"># positional → tuple</span>
+    ...
+<span class="kw">def</span> <span class="fn">func</span>(<span class="op">**</span><span class="param">kwargs</span>):       <span class="cmt"># keyword → dict</span>
+    ...
+<span class="kw">def</span> <span class="fn">func</span>(<span class="op">*</span><span class="param">args</span>, <span class="op">**</span><span class="param">kwargs</span>):  <span class="cmt"># both</span>
+    ...</pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">total</span>(<span class="op">*</span><span class="param">nums</span>):
+    <span class="kw">return</span> <span class="bi">sum</span>(<span class="param">nums</span>)
+
+<span class="bi">print</span>(<span class="fn">total</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>))
+
+<span class="kw">def</span> <span class="fn">profile</span>(<span class="op">**</span><span class="param">info</span>):
+    <span class="kw">for</span> <span class="param">k</span>, <span class="param">v</span> <span class="kw">in</span> <span class="param">info</span>.<span class="fn">items</span>():
+        <span class="bi">print</span>(<span class="str">f"  <span class="op">{</span><span class="param">k</span><span class="op">}</span>: <span class="op">{</span><span class="param">v</span><span class="op">}</span>"</span>)
+
+<span class="fn">profile</span>(<span class="param">name</span><span class="op">=</span><span class="str">"Alice"</span>, <span class="param">age</span><span class="op">=</span><span class="num">25</span>, <span class="param">city</span><span class="op">=</span><span class="str">"NYC"</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>10
+  name: Alice
+  age: 25
+  city: NYC</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 9: CLASSES ===== -->
+    <section class="section" id="s9" style="animation-delay:0.45s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(246,135,179,0.1); color:var(--accent3)">🏗️</div>
+        <div class="section-title">Classes & OOP</div>
+        <div class="section-num">09 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="class object OOP init self methods attributes">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">Defining Classes</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Classes are blueprints for objects. <code>__init__</code> is the constructor. <code>self</code> refers to the current instance.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">class</span> <span class="cls">ClassName</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, <span class="param">attr1</span>, <span class="param">attr2</span>):
+        <span class="kw">self</span>.<span class="param">attr1</span> <span class="op">=</span> <span class="param">attr1</span>
+        <span class="kw">self</span>.<span class="param">attr2</span> <span class="op">=</span> <span class="param">attr2</span>
+
+    <span class="kw">def</span> <span class="fn">method</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="kw">self</span>.<span class="param">attr1</span>
+
+<span class="param">obj</span> <span class="op">=</span> <span class="cls">ClassName</span>(<span class="param">val1</span>, <span class="param">val2</span>)</pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">class</span> <span class="cls">Dog</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, <span class="param">name</span>, <span class="param">breed</span>):
+        <span class="kw">self</span>.<span class="param">name</span> <span class="op">=</span> <span class="param">name</span>
+        <span class="kw">self</span>.<span class="param">breed</span> <span class="op">=</span> <span class="param">breed</span>
+
+    <span class="kw">def</span> <span class="fn">bark</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="str">f"<span class="op">{</span><span class="kw">self</span>.<span class="param">name</span><span class="op">}</span> says: Woof!"</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="str">f"Dog(<span class="op">{</span><span class="kw">self</span>.<span class="param">name</span><span class="op">}</span>, <span class="op">{</span><span class="kw">self</span>.<span class="param">breed</span><span class="op">}</span>)"</span>
+
+<span class="param">my_dog</span> <span class="op">=</span> <span class="cls">Dog</span>(<span class="str">"Rex"</span>, <span class="str">"Labrador"</span>)
+<span class="bi">print</span>(<span class="param">my_dog</span>.<span class="fn">bark</span>())
+<span class="bi">print</span>(<span class="param">my_dog</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Rex says: Woof!
+Dog(Rex, Labrador)</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="inheritance subclass parent child extend super">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-advanced">Advanced</span><span class="topic-name">Inheritance</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">A child class inherits all methods and attributes from a parent class. Use <code>super()</code> to call the parent.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">class</span> <span class="cls">Child</span>(<span class="cls">Parent</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, ...):
+        <span class="bi">super</span>().__init__(...)   <span class="cmt"># call parent init</span>
+        <span class="cmt"># child-specific init</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">class</span> <span class="cls">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, <span class="param">name</span>):
+        <span class="kw">self</span>.<span class="param">name</span> <span class="op">=</span> <span class="param">name</span>
+    <span class="kw">def</span> <span class="fn">speak</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="str">"..."</span>
+
+<span class="kw">class</span> <span class="cls">Cat</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> <span class="fn">speak</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="str">f"<span class="op">{</span><span class="kw">self</span>.<span class="param">name</span><span class="op">}</span> says: Meow!"</span>
+
+<span class="kw">class</span> <span class="cls">Dog</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> <span class="fn">speak</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="str">f"<span class="op">{</span><span class="kw">self</span>.<span class="param">name</span><span class="op">}</span> says: Woof!"</span>
+
+<span class="kw">for</span> <span class="param">animal</span> <span class="kw">in</span> [<span class="cls">Cat</span>(<span class="str">"Luna"</span>), <span class="cls">Dog</span>(<span class="str">"Rex"</span>)]:
+    <span class="bi">print</span>(<span class="param">animal</span>.<span class="fn">speak</span>())</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Luna says: Meow!
+Rex says: Woof!</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 10: FILE I/O & EXCEPTIONS ===== -->
+    <section class="section" id="s10" style="animation-delay:0.5s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(247,201,72,0.1); color:var(--accent)">📁</div>
+        <div class="section-title">File I/O & Exceptions</div>
+        <div class="section-num">10 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="file open read write with">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">Reading & Writing Files</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Use <code>open()</code> with <code>with</code> statement to safely handle files. Modes: 'r' read, 'w' write, 'a' append.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">with</span> <span class="bi">open</span>(<span class="str">"file.txt"</span>, <span class="str">"r"</span>) <span class="kw">as</span> <span class="param">f</span>:
+    <span class="param">content</span> <span class="op">=</span> <span class="param">f</span>.<span class="fn">read</span>()
+    <span class="cmt"># or f.readlines() → list of lines</span>
+
+<span class="kw">with</span> <span class="bi">open</span>(<span class="str">"file.txt"</span>, <span class="str">"w"</span>) <span class="kw">as</span> <span class="param">f</span>:
+    <span class="param">f</span>.<span class="fn">write</span>(<span class="str">"text"</span>)</pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="cmt"># Write to file</span>
+<span class="kw">with</span> <span class="bi">open</span>(<span class="str">"notes.txt"</span>, <span class="str">"w"</span>) <span class="kw">as</span> <span class="param">f</span>:
+    <span class="param">f</span>.<span class="fn">write</span>(<span class="str">"Line 1\nLine 2\nLine 3"</span>)
+
+<span class="cmt"># Read from file</span>
+<span class="kw">with</span> <span class="bi">open</span>(<span class="str">"notes.txt"</span>, <span class="str">"r"</span>) <span class="kw">as</span> <span class="param">f</span>:
+    <span class="kw">for</span> <span class="param">line</span> <span class="kw">in</span> <span class="param">f</span>:
+        <span class="bi">print</span>(<span class="param">line</span>.<span class="fn">strip</span>())</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Line 1
+Line 2
+Line 3</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="try except finally exception error handling raise">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">Exception Handling</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Catch and handle errors gracefully using try/except blocks.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">try</span>:
+    <span class="cmt"># risky code</span>
+<span class="kw">except</span> <span class="cls">ExceptionType</span> <span class="kw">as</span> <span class="param">e</span>:
+    <span class="cmt"># handle error</span>
+<span class="kw">else</span>:
+    <span class="cmt"># runs if no error</span>
+<span class="kw">finally</span>:
+    <span class="cmt"># always runs</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">divide</span>(<span class="param">a</span>, <span class="param">b</span>):
+    <span class="kw">try</span>:
+        <span class="param">result</span> <span class="op">=</span> <span class="param">a</span> <span class="op">/</span> <span class="param">b</span>
+    <span class="kw">except</span> <span class="cls">ZeroDivisionError</span>:
+        <span class="kw">return</span> <span class="str">"Error: division by zero!"</span>
+    <span class="kw">except</span> <span class="cls">TypeError</span> <span class="kw">as</span> <span class="param">e</span>:
+        <span class="kw">return</span> <span class="str">f"Type error: <span class="op">{</span><span class="param">e</span><span class="op">}</span>"</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="param">result</span>
+    <span class="kw">finally</span>:
+        <span class="bi">print</span>(<span class="str">"divide() called"</span>)
+
+<span class="bi">print</span>(<span class="fn">divide</span>(<span class="num">10</span>, <span class="num">2</span>))
+<span class="bi">print</span>(<span class="fn">divide</span>(<span class="num">10</span>, <span class="num">0</span>))</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>divide() called
+5.0
+divide() called
+Error: division by zero!</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 11: COMPREHENSIONS ===== -->
+    <section class="section" id="s11" style="animation-delay:0.55s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(104,211,145,0.1); color:var(--accent4)">⚡</div>
+        <div class="section-title">Comprehensions</div>
+        <div class="section-num">11 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="list comprehension dict set generator expression">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">List, Dict & Set Comprehensions</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Concise way to create collections. More readable and often faster than equivalent loops.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="cmt"># List comprehension</span>
+[<span class="param">expr</span> <span class="kw">for</span> <span class="param">item</span> <span class="kw">in</span> <span class="param">iterable</span> <span class="kw">if</span> <span class="param">condition</span>]
+
+<span class="cmt"># Dict comprehension</span>
+{<span class="param">key</span>: <span class="param">val</span> <span class="kw">for</span> <span class="param">item</span> <span class="kw">in</span> <span class="param">iterable</span>}
+
+<span class="cmt"># Set comprehension</span>
+{<span class="param">expr</span> <span class="kw">for</span> <span class="param">item</span> <span class="kw">in</span> <span class="param">iterable</span>}</pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="cmt"># List: squares of even numbers</span>
+<span class="param">squares</span> <span class="op">=</span> [<span class="param">x</span><span class="op">**</span><span class="num">2</span> <span class="kw">for</span> <span class="param">x</span> <span class="kw">in</span> <span class="bi">range</span>(<span class="num">1</span>,<span class="num">10</span>) <span class="kw">if</span> <span class="param">x</span> <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>]
+<span class="bi">print</span>(<span class="param">squares</span>)
+
+<span class="cmt"># Dict comprehension</span>
+<span class="param">words</span> <span class="op">=</span> [<span class="str">"hello"</span>, <span class="str">"world"</span>, <span class="str">"python"</span>]
+<span class="param">lengths</span> <span class="op">=</span> {<span class="param">w</span>: <span class="bi">len</span>(<span class="param">w</span>) <span class="kw">for</span> <span class="param">w</span> <span class="kw">in</span> <span class="param">words</span>}
+<span class="bi">print</span>(<span class="param">lengths</span>)
+
+<span class="cmt"># Set comprehension</span>
+<span class="param">unique</span> <span class="op">=</span> {<span class="param">x</span> <span class="op">%</span> <span class="num">3</span> <span class="kw">for</span> <span class="param">x</span> <span class="kw">in</span> <span class="bi">range</span>(<span class="num">10</span>)}
+<span class="bi">print</span>(<span class="param">unique</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>[4, 16, 36, 64]
+{'hello': 5, 'world': 5, 'python': 6}
+{0, 1, 2}</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 12: MODULES ===== -->
+    <section class="section" id="s12" style="animation-delay:0.6s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(183,148,244,0.1); color:var(--builtin)">📦</div>
+        <div class="section-title">Modules & Libraries</div>
+        <div class="section-num">12 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="import module from as math random os datetime">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-basic">Basic</span><span class="topic-name">Importing Modules</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Python's standard library has hundreds of modules. Import what you need.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">import</span> <span class="param">module_name</span>
+<span class="kw">import</span> <span class="param">module_name</span> <span class="kw">as</span> <span class="param">alias</span>
+<span class="kw">from</span> <span class="param">module</span> <span class="kw">import</span> <span class="param">function</span>
+<span class="kw">from</span> <span class="param">module</span> <span class="kw">import</span> <span class="op">*</span>    <span class="cmt"># import all (avoid)</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">import</span> <span class="param">math</span>
+<span class="kw">import</span> <span class="param">random</span>
+<span class="kw">from</span> <span class="param">datetime</span> <span class="kw">import</span> <span class="cls">datetime</span>
+
+<span class="bi">print</span>(<span class="param">math</span>.<span class="fn">sqrt</span>(<span class="num">16</span>))
+<span class="bi">print</span>(<span class="param">math</span>.<span class="fn">pi</span>)
+<span class="bi">print</span>(<span class="param">random</span>.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">10</span>))
+<span class="bi">print</span>(<span class="cls">datetime</span>.<span class="fn">now</span>().<span class="fn">year</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>4.0
+3.141592653589793
+7   ← (random, your result may vary)
+2026</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 13: ITERATORS & GENERATORS ===== -->
+    <section class="section" id="s13" style="animation-delay:0.65s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(118,228,247,0.1); color:var(--accent5)">🌀</div>
+        <div class="section-title">Iterators & Generators</div>
+        <div class="section-num">13 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="generator yield iterator next lazy evaluation">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-advanced">Advanced</span><span class="topic-name">Generators & yield</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Generators produce items lazily (one at a time) using <code>yield</code>. Memory-efficient for large sequences.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">generator_func</span>():
+    <span class="kw">yield</span> <span class="param">value1</span>
+    <span class="kw">yield</span> <span class="param">value2</span>
+
+<span class="cmt"># Generator expression</span>
+<span class="param">gen</span> <span class="op">=</span> (<span class="param">expr</span> <span class="kw">for</span> <span class="param">item</span> <span class="kw">in</span> <span class="param">iterable</span>)</pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">countdown</span>(<span class="param">n</span>):
+    <span class="kw">while</span> <span class="param">n</span> <span class="op">></span> <span class="num">0</span>:
+        <span class="kw">yield</span> <span class="param">n</span>
+        <span class="param">n</span> <span class="op">-=</span> <span class="num">1</span>
+
+<span class="kw">for</span> <span class="param">x</span> <span class="kw">in</span> <span class="fn">countdown</span>(<span class="num">5</span>):
+    <span class="bi">print</span>(<span class="param">x</span>, <span class="param">end</span><span class="op">=</span><span class="str">" "</span>)
+
+<span class="cmt"># Generator expression (memory efficient)</span>
+<span class="param">gen</span> <span class="op">=</span> (<span class="param">x</span><span class="op">**</span><span class="num">2</span> <span class="kw">for</span> <span class="param">x</span> <span class="kw">in</span> <span class="bi">range</span>(<span class="num">5</span>))
+<span class="bi">print</span>(<span class="bi">list</span>(<span class="param">gen</span>))</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>5 4 3 2 1 
+[0, 1, 4, 9, 16]</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="enumerate zip map filter built-in functions">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">enumerate, zip, map, filter</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Powerful built-in functions for working with iterables.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="bi">enumerate</span>(<span class="param">iterable</span>)           <span class="cmt"># index, value pairs</span>
+<span class="bi">zip</span>(<span class="param">iter1</span>, <span class="param">iter2</span>)             <span class="cmt"># pair up iterables</span>
+<span class="bi">map</span>(<span class="param">func</span>, <span class="param">iterable</span>)           <span class="cmt"># apply func to each</span>
+<span class="bi">filter</span>(<span class="param">func</span>, <span class="param">iterable</span>)        <span class="cmt"># keep where func is True</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">fruits</span> <span class="op">=</span> [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]
+<span class="kw">for</span> <span class="param">i</span>, <span class="param">f</span> <span class="kw">in</span> <span class="bi">enumerate</span>(<span class="param">fruits</span>, <span class="num">1</span>):
+    <span class="bi">print</span>(<span class="str">f"<span class="op">{</span><span class="param">i</span><span class="op">}</span>. <span class="op">{</span><span class="param">f</span><span class="op">}</span>"</span>)
+
+<span class="param">a</span> <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]; <span class="param">b</span> <span class="op">=</span> [<span class="str">"x"</span>,<span class="str">"y"</span>,<span class="str">"z"</span>]
+<span class="bi">print</span>(<span class="bi">list</span>(<span class="bi">zip</span>(<span class="param">a</span>,<span class="param">b</span>)))
+
+<span class="bi">print</span>(<span class="bi">list</span>(<span class="bi">map</span>(<span class="bi">str</span>, [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>])))
+<span class="bi">print</span>(<span class="bi">list</span>(<span class="bi">filter</span>(<span class="kw">lambda</span> <span class="param">x</span>: <span class="param">x</span><span class="op">%</span><span class="num">2</span><span class="op">==</span><span class="num">0</span>, <span class="bi">range</span>(<span class="num">10</span>))))</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>1. apple
+2. banana
+3. cherry
+[(1, 'x'), (2, 'y'), (3, 'z')]
+['1', '2', '3']
+[0, 2, 4, 6, 8]</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 14: DECORATORS & LAMBDAS ===== -->
+    <section class="section" id="s14" style="animation-delay:0.7s">
+      <div class="section-header">
+        <div class="section-icon" style="background:rgba(246,135,179,0.1); color:var(--accent3)">🎨</div>
+        <div class="section-title">Decorators & Lambdas</div>
+        <div class="section-num">14 / 14</div>
+      </div>
+
+      <div class="topic-card" data-topic="lambda anonymous function inline one-liner">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-intermediate">Intermediate</span><span class="topic-name">Lambda Functions</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Anonymous, single-expression functions. Great for short functions used as arguments.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">func</span> <span class="op">=</span> <span class="kw">lambda</span> <span class="param">param1</span>, <span class="param">param2</span>: <span class="param">expression</span></pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="param">double</span> <span class="op">=</span> <span class="kw">lambda</span> <span class="param">x</span>: <span class="param">x</span> <span class="op">*</span> <span class="num">2</span>
+<span class="bi">print</span>(<span class="param">double</span>(<span class="num">5</span>))
+
+<span class="param">add</span> <span class="op">=</span> <span class="kw">lambda</span> <span class="param">a</span>, <span class="param">b</span>: <span class="param">a</span> <span class="op">+</span> <span class="param">b</span>
+<span class="bi">print</span>(<span class="param">add</span>(<span class="num">3</span>, <span class="num">7</span>))
+
+<span class="cmt"># Lambda with sorted</span>
+<span class="param">students</span> <span class="op">=</span> [(<span class="str">"Alice"</span>, <span class="num">90</span>), (<span class="str">"Bob"</span>, <span class="num">75</span>), (<span class="str">"Carol"</span>, <span class="num">95</span>)]
+<span class="param">ranked</span> <span class="op">=</span> <span class="bi">sorted</span>(<span class="param">students</span>, <span class="param">key</span><span class="op">=</span><span class="kw">lambda</span> <span class="param">s</span>: <span class="param">s</span>[<span class="num">1</span>], <span class="param">reverse</span><span class="op">=</span><span class="kw">True</span>)
+<span class="bi">print</span>(<span class="param">ranked</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>10
+10
+[('Carol', 95), ('Alice', 90), ('Bob', 75)]</pre></div>
+        </div>
+      </div>
+
+      <div class="topic-card" data-topic="decorator @property @staticmethod @classmethod wrapper">
+        <div class="topic-header" onclick="toggleCard(this)">
+          <div class="topic-title-row"><span class="topic-tag tag-advanced">Advanced</span><span class="topic-name">Decorators</span></div>
+          <span class="topic-toggle">▼</span>
+        </div>
+        <div class="topic-body">
+          <div class="topic-desc">Decorators modify or extend functions without changing their code. They use the <code>@</code> syntax.</div>
+          <div class="code-label syntax">Syntax</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">my_decorator</span>(<span class="param">func</span>):
+    <span class="kw">def</span> <span class="fn">wrapper</span>(<span class="op">*</span><span class="param">args</span>, <span class="op">**</span><span class="param">kwargs</span>):
+        <span class="cmt"># before</span>
+        <span class="param">result</span> <span class="op">=</span> <span class="fn">func</span>(<span class="op">*</span><span class="param">args</span>, <span class="op">**</span><span class="param">kwargs</span>)
+        <span class="cmt"># after</span>
+        <span class="kw">return</span> <span class="param">result</span>
+    <span class="kw">return</span> <span class="fn">wrapper</span>
+
+<span class="op">@</span><span class="fn">my_decorator</span>
+<span class="kw">def</span> <span class="fn">my_function</span>():
+    ...</pre>
+          </div>
+          <div class="code-label example">Example</div>
+          <div class="code-block"><div class="code-block-header"><div class="code-dots"><span></span><span></span><span></span></div><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="kw">def</span> <span class="fn">logger</span>(<span class="param">func</span>):
+    <span class="kw">def</span> <span class="fn">wrapper</span>(<span class="op">*</span><span class="param">args</span>):
+        <span class="bi">print</span>(<span class="str">f"Calling <span class="op">{</span><span class="param">func</span>.__name__<span class="op">}</span>(<span class="op">{</span><span class="param">args</span><span class="op">}</span>)"</span>)
+        <span class="param">result</span> <span class="op">=</span> <span class="fn">func</span>(<span class="op">*</span><span class="param">args</span>)
+        <span class="bi">print</span>(<span class="str">f"→ Returned: <span class="op">{</span><span class="param">result</span><span class="op">}</span>"</span>)
+        <span class="kw">return</span> <span class="param">result</span>
+    <span class="kw">return</span> <span class="fn">wrapper</span>
+
+<span class="op">@</span><span class="fn">logger</span>
+<span class="kw">def</span> <span class="fn">multiply</span>(<span class="param">a</span>, <span class="param">b</span>):
+    <span class="kw">return</span> <span class="param">a</span> <span class="op">*</span> <span class="param">b</span>
+
+<span class="fn">multiply</span>(<span class="num">4</span>, <span class="num">5</span>)</pre>
+          </div>
+          <div class="output-block"><div class="output-header">▶ Output</div>
+<pre>Calling multiply((4, 5))
+→ Returned: 20</pre></div>
+        </div>
+      </div>
+
+    </section>
+
+    <div id="noResults" class="no-results" style="display:none">
+      <div style="font-size:40px;margin-bottom:12px">🔍</div>
+      No topics found for "<span id="noResultsQuery"></span>"
+      <div style="font-size:13px; margin-top:8px; color: var(--text-dim)">Try different keywords</div>
+    </div>
+
+  </main>
+</div>
+
+<button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // Toggle card
+  function toggleCard(header) {
+    const card = header.parentElement;
+    card.classList.toggle('open');
+  }
+
+  // Copy code
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'COPIED!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1500);
+    });
+  }
+
+  // Scroll to section
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Sidebar active tracking
+  const sections = document.querySelectorAll('section.section');
+  const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        sidebarLinks.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === `#${id}`);
+          if (l.getAttribute('href') === `#${id}`) {
+            const dot = l.querySelector('.dot');
+            if (dot) dot.style.background = 'var(--accent)';
+          } else {
+            const dot = l.querySelector('.dot');
+            if (dot) dot.style.background = '';
+          }
+        });
+      }
+    });
+  }, { threshold: 0.2, rootMargin: '-60px 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.body.scrollHeight - window.innerHeight;
+    document.getElementById('progressBar').style.width = (scrolled / total * 100) + '%';
+    const btn = document.getElementById('backToTop');
+    btn.classList.toggle('visible', scrolled > 400);
+  });
+
+  // Search
+  const searchInput = document.getElementById('searchInput');
+  const searchCount = document.getElementById('searchCount');
+  const noResults = document.getElementById('noResults');
+  const noResultsQuery = document.getElementById('noResultsQuery');
+
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    const cards = document.querySelectorAll('.topic-card');
+    const sectionEls = document.querySelectorAll('section.section');
+
+    if (!query) {
+      cards.forEach(c => { c.style.display = ''; });
+      sectionEls.forEach(s => { s.style.display = ''; });
+      searchCount.textContent = '';
+      noResults.style.display = 'none';
+      return;
+    }
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const topics = (card.dataset.topic || '').toLowerCase();
+      const text = card.textContent.toLowerCase();
+      const match = topics.includes(query) || text.includes(query);
+      card.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+
+    // Hide sections with no visible cards
+    sectionEls.forEach(section => {
+      const visibleCards = [...section.querySelectorAll('.topic-card')].filter(c => c.style.display !== 'none');
+      section.style.display = visibleCards.length > 0 ? '' : 'none';
+    });
+
+    searchCount.textContent = visibleCount > 0 ? `${visibleCount} result${visibleCount !== 1 ? 's' : ''}` : '';
+    noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    if (visibleCount === 0) noResultsQuery.textContent = query;
+  });
+
+  // Stagger section animations
+  sections.forEach((s, i) => {
+    s.style.animationDelay = (i * 0.05) + 's';
+  });
+</script>
+</body>
+</html>
